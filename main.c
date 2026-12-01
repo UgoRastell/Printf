@@ -1,25 +1,20 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   printf.h                                           :+:      :+:    :+:   */
+/*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/24 13:09:11 by urastell          #+#    #+#             */
-/*   Updated: 2026/11/27 14:41:21 by urastell         ###   ########.fr       */
+/*   Created: 2026/12/01 17:40:51 by urastell          #+#    #+#             */
+/*   Updated: 2026/12/01 17:40:58 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef PRINTF_H
-# define PRINTF_H
+int	main(void)
+{
+	int	r;
 
-# include "libft/libft.h"
-# include <limits.h>
-# include <stdarg.h>
-# include <stdio.h>
-# include <stdlib.h>
-# include <unistd.h>
-
-int	ft_printf(const char *format, ...);
-
-#endif
+	r = ft_printf("a%cb%%c\n", 'X');
+	printf("retour : %d\n", r);
+	return (0);
+}

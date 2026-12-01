@@ -6,6 +6,13 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 13:09:17 by urastell          #+#    #+#             */
-/*   Updated: 2026/11/24 13:09:20 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:29:31 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include "ft_printf.h"
+
+int	ft_putchar(char c)
+{
+	return (write(1, &c, 1));
+}

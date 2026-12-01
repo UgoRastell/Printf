@@ -6,27 +6,55 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 13:09:15 by urastell          #+#    #+#             */
-/*   Updated: 2026/11/24 17:20:01 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:40:59 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "printf.h"
+#include "ft_printf.h"
+
+static int	ft_dispatch(char c, va_list *ap)
+{
+	if (c == 'c')
+		return (ft_putchar((char)va_arg(*ap, int)));
+	else if (c == '%')
+		return (ft_putchar('%'));
+	else if (c == 's')
+		return (ft_putchar('%'));
+	else if (c == 'p')
+		return (ft_putchar('%'));
+	else if (c == 'd')
+		return (ft_putchar('%'));
+	else if (c == 'i')
+		return (ft_putchar('%'));
+	else if (c == 'u')
+		return (ft_putchar('%'));
+	else if (c == 'x' || c == 'X')
+		return (ft_putchar('%'));
+	return (0);
+}
 
 int	ft_printf(const char *format, ...)
 {
-	va_list	arg_ptr;
-	int		args;
-	va_list	args_copy;
+	va_list	ap;
+	int		i;
+	int		count;
 
-	va_start(arg_ptr, format);
-	va_copy(args_copy, arg_ptr);
-	args = 0;
-	while (arg_ptr)
+	if (!format)
+		return (-1);
+	i = 0;
+	count = 0;
+	va_start(ap, format);
+	while (format[i])
 	{
+		if (format[i] == '%' && format[i + 1])
+		{
+			i++;
+			count += ft_dispatch(format[i], &ap);
+		}
+		else
+			count += ft_putchar(format[i]);
+		i++;
 	}
-}
-
-int	main(void)
-{
-	printf("%u", -1);
+	va_end(ap);
+	return (count);
 }
