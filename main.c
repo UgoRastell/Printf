@@ -6,9 +6,11 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 17:40:51 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/01 17:40:58 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/01 17:42:35 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include "ft_printf.h"
 
 int	main(void)
 {
