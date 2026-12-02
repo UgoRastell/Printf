@@ -6,7 +6,7 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 17:40:51 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/02 16:48:36 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:19:54 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,14 @@
 
 int	main(void)
 {
-	int	r;
+	int	x;
+	int	r1;
+	int	r2;
 
-	r = ft_printf("%pa%cb%%c\n", 'X');
-	printf("retour : %d\n", r);
+	x = 0;
+	r1 = printf("%i%d%pa%cb%%c\n", 1, -2, &x, 'X');
+	fflush(stdout);
+	r2 = ft_printf("%i%d%pa%cb%%c\n", 1, -2, &x, 'X');
+	printf("printf=%d ft_printf=%d\n", r1, r2);
 	return (0);
 }
