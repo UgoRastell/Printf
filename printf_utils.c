@@ -6,7 +6,7 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 13:09:17 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/02 16:38:21 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:47:50 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,11 @@ int	ft_putptr(void *ptr)
 	if (!ptr)
 		return (ft_putstr("(nil)"));
 	return (ft_putstr("0x") + ft_puthex_ul((unsigned long)ptr));
+}
+
+int	ft_putchar(char c)
+{
+	return (write(1, &c, 1));
 }
 
 int	ft_putstr(char *s)
