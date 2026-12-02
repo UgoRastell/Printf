@@ -6,7 +6,7 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 13:09:11 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/02 16:38:22 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/02 17:37:09 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,5 +24,6 @@ int	ft_printf(const char *format, ...);
 int	ft_putchar(char c);
 int	ft_putstr(char *s);
 int	ft_putptr(void *ptr);
+int	ft_print_nbr(int n);
 
 #endif
