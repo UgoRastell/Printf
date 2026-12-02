@@ -6,20 +6,22 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 13:09:17 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/02 17:30:45 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/02 18:10:36 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_printf.h"
 
-static int	ft_puthex_ul(unsigned long n)
+int	ft_putnbr_base(unsigned long n, char *base)
 {
-	int	count;
+	int				count;
+	unsigned long	len;
 
 	count = 0;
-	if (n >= 16)
-		count += ft_puthex_ul(n / 16);
-	count += ft_putchar("0123456789abcdef"[n % 16]);
+	len = ft_strlen(base);
+	if (n >= len)
+		count += ft_putnbr_base(n / len, base);
+	count += ft_putchar(base[n % len]);
 	return (count);
 }
 
@@ -27,7 +29,8 @@ int	ft_putptr(void *ptr)
 {
 	if (!ptr)
 		return (ft_putstr("(nil)"));
-	return (ft_putstr("0x") + ft_puthex_ul((unsigned long)ptr));
+	return (ft_putstr("0x") + ft_putnbr_base((unsigned long)ptr,
+			"0123456789abcdef"));
 }
 
 int	ft_putchar(char c)
