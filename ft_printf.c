@@ -6,7 +6,7 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 13:09:15 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/02 13:05:44 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:34:46 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ static int	ft_dispatch(char c, va_list *ap)
 	else if (c == 's')
 		return (ft_putstr(va_arg(*ap, char *)));
 	else if (c == 'p')
-		return (ft_putchar('%'));
+		return (ft_putptr(va_arg(ap, void)));
 	else if (c == 'd')
 		return (ft_putchar('%'));
 	else if (c == 'i')
