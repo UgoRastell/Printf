@@ -6,7 +6,7 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 17:40:51 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/01 17:42:35 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/02 14:50:08 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,9 +14,4 @@
 
 int	main(void)
 {
-	int	r;
-
-	r = ft_printf("a%cb%%c\n", 'X');
-	printf("retour : %d\n", r);
-	return (0);
 }
