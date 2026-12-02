@@ -6,7 +6,7 @@
 /*   By: urastell <urastell@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/24 13:09:11 by urastell          #+#    #+#             */
-/*   Updated: 2026/12/01 17:37:24 by urastell         ###   ########.fr       */
+/*   Updated: 2026/12/02 13:03:14 by urastell         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,5 +22,6 @@
 
 int	ft_printf(const char *format, ...);
 int	ft_putchar(char c);
+int	ft_putstr(char *s);
 
 #endif
