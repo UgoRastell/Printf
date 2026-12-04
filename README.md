@@ -1,132 +1,139 @@
 *This activity has been created as part of the 42 curriculum by urastell.*
 
-# printf
+# ft_printf
 
 ## Description
 
-`get_next_line` is a C function that reads a file descriptor **one line at a time**.
+`ft_printf` is a recreation of the `printf()` function from the C standard library.
 
 ```c
-char *get_next_line(int fd);
+int ft_printf(const char *format, ...);
 ```
 
-Each call returns the next line of the file pointed to by `fd`, including the terminating `\n` (except for the last line if the file does not end with a `\n`). When there is nothing left to read, or if an error occurs, the function returns `NULL`.
-
-It works with any file descriptor: regular files, the standard input, pipes, etc.
+It writes `format` to the standard output, replacing each conversion (`%` followed by a letter) with the next argument, and returns the number of characters printed (or `-1` if an error occurs).
 
 The goal of the project is to learn how to:
-- use `read()` to read data in chunks of `BUFFER_SIZE` bytes,
-- keep data between two function calls with a **static variable**,
-- manage dynamic memory (`malloc` / `free`) without leaks.
+- write a **variadic function** (a function that accepts a variable number of arguments) with `va_start`, `va_arg` and `va_end`,
+- convert numbers to text in different bases (decimal, hexadecimal),
+- build a static library with a `Makefile` and reuse the Libft inside it.
+
+### Supported conversions
+
+| Conversion | Prints | Example |
+|---|---|---|
+| `%c` | a single character | `ft_printf("%c", 'A')` → `A` |
+| `%s` | a string (`(null)` if the pointer is `NULL`) | `ft_printf("%s", "hi")` → `hi` |
+| `%p` | a pointer address in hexadecimal (`(nil)` if `NULL`) | `0x7ffc85f936b8` |
+| `%d` / `%i` | a signed decimal integer | `-2147483648` |
+| `%u` | an unsigned decimal integer | `4294967295` |
+| `%x` | an unsigned number in lowercase hexadecimal | `ff` |
+| `%X` | an unsigned number in uppercase hexadecimal | `FF` |
+| `%%` | a percent sign | `%` |
 
 ## Instructions
 
 ### Compilation
 
-The buffer size used by `read()` is set at compile time with the `-D BUFFER_SIZE=n` flag:
-
 ```bash
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c
+make
 ```
 
-If `BUFFER_SIZE` is not defined, the header `get_next_line.h` provides a default value.
+This first builds the Libft (in the `libft/` folder) with its own Makefile, then creates the library **`libftprintf.a`** at the root of the repository.
+
+| Rule | Effect |
+|---|---|
+| `make` / `make all` | Builds `libft.a`, then `libftprintf.a` |
+| `make clean` | Removes the object files (`.o`) |
+| `make fclean` | Removes the object files and both libraries |
+| `make re` | Runs `fclean`, then `all` |
 
 ### Usage example
 
 ```c
-#include <fcntl.h>
-#include <stdio.h>
-#include "get_next_line.h"
+#include "ft_printf.h"
 
 int	main(void)
 {
-	int		fd;
-	char	*line;
+	int	len;
 
-	fd = open("file.txt", O_RDONLY);
-	if (fd < 0)
-		return (1);
-	line = get_next_line(fd);
-	while (line != NULL)
-	{
-		printf("%s", line);
-		free(line);
-		line = get_next_line(fd);
-	}
-	close(fd);
+	len = ft_printf("Hello %s, you are %d years old\n", "Ugo", 22);
+	ft_printf("%d characters printed\n", len);
 	return (0);
 }
 ```
 
-Each returned line is allocated with `malloc`: the caller must `free` it.
-
-To read from the standard input, use `fd = 0`.
+```bash
+cc -Wall -Wextra -Werror main.c -I. -Ilibft libftprintf.a -o test
+./test
+```
 
 ### Files
 
 | File | Content |
 |---|---|
-| `get_next_line.c` | `get_next_line()` and the main steps of the algorithm |
-| `get_next_line_utils.c` | Helper functions (string join, copy, newline search, memory) |
-| `get_next_line.h` | Prototypes, includes and default `BUFFER_SIZE` |
+| `ft_printf.c` | `ft_printf()`: reads the format string and dispatches each conversion |
+| `printf_utils.c` | Output functions: characters, strings, numbers and pointers |
+| `ft_printf.h` | Prototypes and includes |
+| `libft/` | The Libft sources and their Makefile |
+| `Makefile` | Builds `libft.a`, then `libftprintf.a` |
 
-## Algorithm
+## Algorithm and design choices
 
-### The problem
+### Reading the format string
 
-`read()` does not read lines, it reads **bytes**: up to `BUFFER_SIZE` at a time. A single `read()` can therefore return:
-- only part of a line (no `\n` yet): we must read again,
-- one or several complete lines **plus the beginning of the next one**.
+`ft_printf` goes through `format` one character at a time:
 
-The bytes read after the `\n` belong to the next line. Since `lseek()` is forbidden, we cannot go back in the file: these bytes must be **kept in memory until the next call**.
+1. If the character is **not** a `%`, it is printed as is.
+2. If it is a `%`, the next character is the **conversion letter**: `ft_dispatch` reads it, takes the next argument with `va_arg`, and calls the right output function.
+3. Every output function returns the number of characters it printed. `ft_printf` adds these values to a counter, which becomes its return value.
+4. If a write fails (`-1`), `ft_printf` stops immediately, calls `va_end` and returns `-1`.
 
-### The solution: a static "stash"
+### Variadic arguments
 
-The function uses a static variable, `keep`. Unlike a normal local variable, it is not destroyed when the function returns: it keeps its value between calls. It contains the data that has already been read but not yet returned.
+`ft_printf` does not know in advance how many arguments it receives, nor their types. The conversion letters in `format` give this information:
+- `va_start(ap, format)` starts reading the arguments that follow `format`,
+- `va_arg(ap, type)` returns the next argument, read with the given type,
+- `va_end(ap)` ends the reading.
 
-Each call to `get_next_line(fd)` follows these steps:
+The type given to `va_arg` must match the type of the argument that was passed after **default argument promotion**: a `char` is promoted to `int`, so `%c` reads an `int` and then converts it to `char`.
 
-1. **Check the input**: if `fd < 0` or `BUFFER_SIZE <= 0`, return `NULL`.
-2. **Fill `keep`** (`ft_read_line`): while `keep` does not contain a `\n` and `read()` still returns data, read `BUFFER_SIZE` bytes and append them to `keep`.
-   - The condition is checked **before** reading: if `keep` already contains a complete line from a previous call, no `read()` is done at all.
-   - If `read()` returns `-1`, everything is freed and the function returns `NULL`.
-3. **Extract the line** (`ft_parse_line`):
-   - `get_before_newline` copies everything up to and including the first `\n` (or up to the end if there is none): this is the returned line.
-   - `get_after_newline` copies what comes after the `\n`: this becomes the new `keep`.
-4. **Return the line**, or `NULL` and free `keep` if there is nothing left to read.
+`ft_dispatch` receives a **pointer** to the `va_list` (`va_list *ap`). If a `va_list` is passed by value to another function that calls `va_arg` on it, the C standard says that the original `va_list` becomes indeterminate in the caller. Passing a pointer guarantees that each `va_arg` call moves forward in the same list.
 
-### Example
+### Printing numbers: one function for every base
 
-File content: `"ab\ncdefg\nh"`, `BUFFER_SIZE=4`
+`ft_putnbr_base(n, base)` prints an unsigned number in any base, given as a string of digits:
+- `"0123456789"` for `%u`,
+- `"0123456789abcdef"` for `%x` and `%p`,
+- `"0123456789ABCDEF"` for `%X`.
 
-| Call | `read()` calls | `keep` after | Returned |
-|---|---|---|---|
-| 1 | `"ab\nc"` | `"c"` | `"ab\n"` |
-| 2 | `"defg"`, `"\nh"` | `"h"` | `"cdefg\n"` |
-| 3 | end of file (0) | empty | `"h"` |
-| 4 | end of file (0) | freed | `NULL` |
+It is **recursive**: if `n` has more than one digit, it first prints `n / base_length` (the highest digits), then the last digit `base[n % base_length]`. This way, the digits come out in the right order without a temporary buffer or a reversed string.
 
-### Why this algorithm
+It takes an `unsigned long` so that it can also print **pointers**, which are 64 bits wide on a 64-bit system (an `unsigned int` is only 32 bits).
 
-- **It reads as little as possible**: it stops reading as soon as a complete line is available, as required by the subject. The whole file is never read at once (except if `BUFFER_SIZE` is larger than the file).
-- **It works with any `BUFFER_SIZE`**: whether it is smaller or larger than a line, the stash handles both cases the same way.
-- **It works with any file descriptor**: it only uses `read()`, so files, the standard input and pipes behave the same way.
-- **It is simple**: one static string, and each step (read, extract, keep the rest) is a separate function that can be tested on its own.
+### Signed numbers (`%d`, `%i`)
 
-### BUFFER_SIZE and its limits
+Signed integers are converted with `ft_itoa` from the Libft, then printed as a string. `ft_itoa` already handles the minus sign and the special case of `INT_MIN` (`-2147483648`), whose opposite cannot be stored in an `int`.
 
-- **`BUFFER_SIZE=1`**: it works, but each byte needs one `read()` system call, which is slow on large files.
-- **Large values (9999, 10000000)**: the buffer is allocated with `malloc` (on the heap), not as a local array, so a huge value does not overflow the stack. However, `keep` can then contain a large part of the file, and the remainder is copied at every call: with a very large buffer and a very large file, the function becomes slower.
-- **Only one file descriptor at a time**: there is a single static variable, so alternating calls on different `fd` would mix their data (not required by this version of the subject).
-- **Undefined behaviors** (as stated in the subject): reading a binary file, or a file that changed between two calls before the end of file was reached.
+### Special cases
+
+- `%s` with a `NULL` pointer prints `(null)`, and `%p` with a `NULL` pointer prints `(nil)`, like the original `printf` on Linux.
+- `%c` with `'\0'` writes that character and counts it (return value `1`), like the original `printf`.
+- There is **no output buffer**: each character or string is written directly with `write()`, as required by the subject.
+- Unknown conversions print nothing.
+
+### Why this design
+
+- **Simple to extend**: adding a conversion only requires one new `else if` in `ft_dispatch` and, if needed, one output function.
+- **Little duplicated code**: `%u`, `%x`, `%X` and `%p` share the same number printing function, only the base changes.
+- **No memory allocation** for unsigned numbers and pointers, so no possible leak. The only allocation is in `ft_itoa` (for `%d` / `%i`), and it is freed right after printing.
 
 ## Resources
 
-- `man 2 read`, `man 2 open`, `man 3 malloc`, `man 3 free`
-- [Manipuler un fichier à l'aide de son descripteur en C – codequoi](https://www.codequoi.com/manipuler-un-fichier-a-laide-de-son-descripteur-en-c/): file descriptors, `open`, `read` and the reading offset
+- `man 3 printf`: the behavior and return value of the original function
+- `man 3 stdarg`: `va_start`, `va_arg`, `va_end`, with an example of a variadic function
+- `man 2 write`
+- 42 subject: *ft_printf*
 
 ### Use of AI
 
-Claude was used as a tutor throughout the project, with a "questions rather than answers" approach:
-- explaining concepts: static variables, how `read()` and file descriptors work, why the leftover bytes must be kept between calls,
-- writing this README, which I then reviewed.
+Claude was used to write this README from my code, which I then reviewed.
